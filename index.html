@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="theme-color" content="#500778">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Autonomy Atlas · Where do humans remain necessary?</title>
   <meta name="description" content="Explore human involvement in robot learning, from demonstrations and physical practice to evaluation and agent-driven improvement. Compare experiments and trace results to the original studies.">
   <meta property="og:title" content="Autonomy Atlas · Robot learning">
   <meta property="og:description" content="Where do humans remain necessary? Explore the experimental evidence.">
-  <meta property="og:image" content="https://ylhaichen.github.io/autonomy-atlas/assets/handoff.webp">
+  <meta property="og:image" content="https://ylhaichen.github.io/autonomy-atlas/assets/atlas-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Autonomy Atlas. Where do humans remain necessary in robot learning?">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg">
-  <link rel="preload" href="assets/serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/serif-italic.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
   <script defer src="evidence.js"></script>
@@ -24,20 +29,33 @@
   <a class="github" href="https://github.com/ylhaichen/autonomy-atlas" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub <span data-icon="external"></span></a>
 </nav></header>
 <main>
-<section class="hero wrap" id="home">
-  <div class="copy">
-    <div class="eyebrow"><i></i> A survey of autonomy boundaries in robot learning</div>
-    <h1>Where do humans<br>remain <em>necessary?</em></h1>
-    <p>Explore what people still contribute when robots collect data, practice skills, judge outcomes and improve their own behavior.</p>
-    <div class="ctas"><a class="solid" href="#evidence">Explore the evidence <span data-icon="down"></span></a>
-      <a class="ghost" href="#library"><span data-icon="book"></span> Reading list <span id="refCount"></span></a></div>
+<section class="hero" id="home">
+  <div class="wrap spread">
+    <div class="copy">
+      <div class="eyebrow"><i></i> Autonomy boundaries in robot learning</div>
+      <h1>Where do humans<br>remain <em>necessary?</em></h1>
+      <p>Trace the human decisions behind robot learning, from the first demonstration to the next policy update.</p>
+      <div class="ctas"><a class="solid" href="#evidence">Explore the evidence <span data-icon="down"></span></a>
+        <a class="ghost" href="#library"><span data-icon="book"></span> Reading list <span id="refCount"></span></a></div>
+    </div>
+    <div class="art">
+      <svg aria-hidden="true" class="inkfilter" width="0" height="0"><defs>
+        <filter id="violet-ink" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values=".18 .33 .41 0 .08
+                                              -.10 .56 .51 0 .03
+                                              .65 .10 .10 0 .15
+                                              0 0 0 1 0"/>
+        </filter>
+      </defs></svg>
+      <div class="field" aria-hidden="true"></div>
+      <img src="assets/handoff.webp" width="1610" height="977" alt="An engraved robot gripper reaching for a violet cube on an open palm">
+    </div>
   </div>
-  <div class="art"><img src="assets/handoff.webp" width="1610" height="977" alt="An engraved robot gripper reaching for an orange cube on an open palm"></div>
 </section>
 <section class="wrap bodyarea" id="evidence" aria-label="Explore the evidence">
   <div class="insights">
     <div class="questionRail"><h2>Start with a question</h2><div id="questions"></div>
-    <a class="browse" href="#experiments">Browse all experiments ↓</a></div>
+    <a class="browse" href="#experiments">Browse <span id="experimentCount"></span> records ↓</a></div>
     <article id="storyBody" aria-live="polite"></article>
   </div>
 </section>

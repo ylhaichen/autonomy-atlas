@@ -43,6 +43,7 @@ const human = item => item.roles.map(role => `<span class="role ${role.split(' '
 const optionsFor = (item,key) => axes[key] ? [item[key].type] : [item[key]].flat();
 const titles = Object.entries(sources);
 $('#refCount').textContent = titles.length;
+$('#experimentCount').textContent = experiments.length;
 const guide={
   data:['Where does experience come from?',{
     Demonstrations:'A person or script shows a complete action sequence',
@@ -231,16 +232,16 @@ function profile(item) {
     <small>${source.year}　/　${item.setting}　/　${item.evidence}</small>
     <h3>${item.work}</h3><p>${item.task}</p>
     <dl>${Object.entries(axes).map(([key,title])=>`<dt>${title}</dt><dd>${item[key].detail}</dd>`).join('')}</dl>
-    ${human(item)}
+    <div>${human(item)}</div>
     <details class="terms"><summary>Explain this experiment’s terms</summary>
       ${Object.entries(axes).map(([k,title])=>`<p><b>${title}</b> · ${guide[k][1][item[k].type]}</p>`).join('')}
       <p><b>Evidence</b> · ${guide.evidence[1][item.evidence]}</p>
     </details>
-    <h4>What people supplied</h4><p>${item.human}</p>
-    <h4>Reported evidence</h4><p>${item.result}</p>
-    ${story?`<a class="jump" href="#evidence/${story.id}">View the comparison chart →</a>`:''}
-    <h4>Open question</h4><p>${item.question}</p>
-    <a target="_blank" rel="noopener" href="${source.url}">${source.title} ↗</a><small>${item.locator}</small>
+    <div><h4>What people supplied</h4><p>${item.human}</p></div>
+    <div><h4>Reported evidence</h4><p>${item.result}</p>
+    ${story?`<a class="jump" href="#evidence/${story.id}">View the comparison chart →</a>`:''}</div>
+    <div><h4>Open question</h4><p>${item.question}</p></div>
+    <div><a target="_blank" rel="noopener" href="${source.url}">${source.title} ↗</a><small>${item.locator}</small></div>
   </article>`;
 }
 function showPanel(items) {
@@ -309,7 +310,10 @@ function route(){
   for (const section of ['method','library','experiments']) $('#'+section).hidden=section!==id;
   $('#home').hidden=id!=='experiments';
   $('#evidence').hidden=id!=='experiments';
-  document.querySelectorAll('.navlinks a').forEach(a=>a.toggleAttribute('aria-current',a.hash===location.hash));
+  document.querySelectorAll('.navlinks a').forEach(a=>{
+    if(a.hash==='#'+view) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
   if(id==='library')renderBooks();
   if(view==='evidence'){
     showStory(ids);
