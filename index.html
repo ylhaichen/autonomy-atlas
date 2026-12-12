@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomy Atlas · Where do humans remain necessary?</title>
+  <meta name="description" content="Explore human involvement in robot learning, from demonstrations and physical practice to evaluation and agent-driven improvement. Compare experiments and trace results to the original studies.">
+  <meta property="og:title" content="Autonomy Atlas · Robot learning">
+  <meta property="og:description" content="Where do humans remain necessary? Explore the experimental evidence.">
+  <meta property="og:image" content="https://ylhaichen.github.io/autonomy-atlas/assets/handoff.webp">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="31" height="33">Autonomy Atlas</a>
+  <div class="navlinks">
+    <a href="#experiments">Experiments</a><a href="#library">Reading list</a><a href="#method">Methodology</a>
+  </div>
+  <a class="github" href="https://github.com/ylhaichen/autonomy-atlas" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub <span data-icon="external"></span></a>
+</nav></header>
+<main>
+<section class="hero wrap" id="home">
+  <div class="copy">
+    <div class="eyebrow"><i></i> A survey of autonomy boundaries in robot learning</div>
+    <h1>Where do humans<br>remain <em>necessary?</em></h1>
+    <p>Explore what people still contribute when robots collect data, practice skills, judge outcomes and improve their own behavior.</p>
+    <div class="ctas"><a class="solid" href="#experiments">Explore experiments <span data-icon="down"></span></a>
+      <a class="ghost" href="#library"><span data-icon="book"></span> Reading list <span id="refCount"></span></a></div>
+  </div>
+  <div class="art"><img src="assets/handoff.webp" width="1610" height="977" alt="An engraved robot gripper reaching for an orange cube on an open palm"></div>
+</section>
+<section class="wrap bodyarea" id="experiments">
+  <div class="heading"><h2>Experiment atlas <span id="count"></span></h2><div class="actions">
+    <button id="export"><span data-icon="download"></span>CSV</button>
+    <button id="manage" hidden>Edit selection</button><button id="compare"><span data-icon="compare"></span><span id="compareText">Compare</span></button>
+  </div></div>
+  <div class="toolbar">
+    <label class="search"><span data-icon="search"></span><input id="query" type="search" aria-label="Search experiments" placeholder="Search a paper, task or method…"></label>
+    <div id="filters"></div>
+    <button class="more" id="extra" aria-expanded="false"><span data-icon="sliders"></span>Filters</button>
+  </div>
+  <div id="advanced" hidden></div>
+  <div class="line" id="active" hidden><span id="context" aria-live="polite"></span><button class="text" id="clear">Clear filters ×</button></div>
+  <div class="matrix">
+    <table><thead><tr><th>Study &amp; task</th><th><span data-icon="layers"></span>Experience</th><th><span data-icon="repeat"></span>Practice</th><th><span data-icon="judge"></span>Feedback</th><th><span data-icon="change"></span>Improvement</th><th><span data-icon="person"></span>Human input</th><th aria-label="Open"></th></tr></thead>
+    <tbody id="results"></tbody></table>
+  </div>
+  <div class="line pagination"><span id="range"></span><div id="pages"></div></div>
+  <div id="pairs"><h2>Comparisons</h2><div id="pairLinks"></div></div>
+</section>
+<section class="wrap bodyarea" id="library" hidden>
+  <div class="heading"><h2>Reading list <span id="total"></span></h2><button id="listExport"><span data-icon="download"></span>CSV</button></div>
+  <div class="toolbar"><label class="search"><span data-icon="search"></span><input id="lookup" type="search" aria-label="Search reading list" placeholder="Search titles, methods or years…"></label>
+  <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+  <select id="order" aria-label="Order"><option>Newest first</option><option>Oldest first</option><option>Title A–Z</option></select></div>
+  <div id="books"></div>
+</section>
+<section class="wrap bodyarea" id="method" hidden>
+  <div class="heading"><h2>How to read the atlas</h2></div>
+  <div class="method">
+    <article><h3>One row, one experiment</h3><p>Start with the task and the decision that changes. GR00T 2 uses handheld demonstrations for transfer, calls recovery skills during physical insertion and searches for training recipes in simulation. Each experiment has its own row because each tests a different capability.</p><a class="jump" href="#compare/groot-transfer,groot-insertion,groot-autorl">Compare the three GR00T 2 experiments ↗</a></article>
+    <article><h3>Four ways to locate a study</h3><dl><dt>Experience</dt><dd>Which examples, actions or observations enter the system?</dd><dt>Practice</dt><dd>How does the robot get another attempt, and who steps in when that fails?</dd><dt>Feedback</dt><dd>Who judges the outcome? What does that judgment control?</dd><dt>Improvement</dt><dd>What can change now, and what is retained for a later task?</dd></dl><p>A filter identifies a main mechanism. Each record describes other functions and the points at which a person contributes. “Unknown” marks an unresolved detail in our reading. “Out of scope” means the decision falls outside that comparison.</p></article>
+    <article><h3>What counts as evidence?</h3><p>A protocol identifies who took an action. A log records when it happened. An audit checks decisions against a reference. A comparison varies an input or configuration. A transfer test changes the task or setting. A study may provide several of these. We tag each row by the evidence closest to the question it answers.</p><p>Before comparing rates, check the start distribution, time and retry budgets, access to help, scoring rule and denominator. Each detail panel distinguishes an author-reported result from a question proposed by the survey.</p></article>
+    <article><h3>Coverage and corrections</h3><p>This companion to <em>Where Do Humans Remain Necessary? A Survey of Autonomy Boundaries in Robot Learning</em> focuses on manipulation, with selected examples from navigation and locomotion. The collection follows problem-oriented searches, references and citing papers. The reading list includes contextual surveys and resources. The atlas covers selected experiments with source locations.</p><p>To propose a correction or a study, include the paper URL, a table or section, the task and what the human supplied.</p><a class="jump" href="https://github.com/ylhaichen/autonomy-atlas/issues" target="_blank" rel="noopener">Suggest a change on GitHub ↗</a></article>
+  </div>
+</section>
+</main>
+<footer><div class="wrap line"><a class="brand" href="./"><img src="assets/mark.svg" width="22" alt="">Autonomy Atlas</a><a href="#method">Scope &amp; evidence</a><a href="https://github.com/ylhaichen/autonomy-atlas/issues">Suggest a study ↗</a></div></footer>
+<dialog id="panel" aria-labelledby="modalHeading"><div class="modalTop line"><span id="modalHeading"></span><div class="actions"><button id="share"><span data-icon="link"></span><span id="shareText">Copy link</span></button><button id="close" aria-label="Close dialog"><span data-icon="close"></span></button></div></div><div id="detail"></div></dialog>
+<noscript>Enable JavaScript to filter studies or visit the <a href="https://github.com/ylhaichen/autonomy-atlas">reading list on GitHub</a>.</noscript>
+</body></html>
