@@ -32,7 +32,7 @@ const pairs = [
 ];
 const records = new Map(experiments.map(item => [item.slug,item]));
 const selected = new Set();
-const pageSize = 10;
+const pageSize = 12;
 let visible = experiments;
 let library = [];
 let page = 1;
@@ -43,15 +43,76 @@ const human = item => item.roles.map(role => `<span class="role ${role.split(' '
 const optionsFor = (item,key) => axes[key] ? [item[key].type] : [item[key]].flat();
 const titles = Object.entries(sources);
 $('#refCount').textContent = titles.length;
-for (const [key,label] of Object.entries(fields)) {
-  const menu = document.createElement('select');
-  menu.id = key;
-  menu.setAttribute('aria-label',label);
-  menu.add(new Option(label,''));
-  const values = experiments.flatMap(item => optionsFor(item,key));
-  for (const value of [...new Set(values)].sort()) menu.add(new Option(value,value));
-  menu.onchange = filter;
-  $(axes[key] ? '#filters' : '#advanced').append(menu);
+const guide={
+  data:['Where does experience come from?',{
+    Demonstrations:'A person or script shows a complete action sequence',
+    Takeover:'A supervisor steps in during an attempt',
+    Rollouts:'The robot or model generates its own attempts',
+    Curation:'The team selects from existing examples',
+    Reuse:'Prior skills, code or recordings are reused'
+  }],
+  practice:['How can the next attempt begin?',{
+    Reset:'Restore a starting scene',Resample:'Sample a different object or goal',Retry:'Try again from the changed scene',
+    'Task switching':'Choose another goal that fits the scene',
+    Takeover:'A supervisor takes the controls',Prevention:'Turn away before a predicted failure',
+    Unknown:'The reset procedure is unclear','Out of scope':'This comparison concerns another stage'
+  }],
+  feedback:['What is the judgment used for?',{
+    Audit:'Check a verdict against another reference',Reward:'Train the learner',
+    'Decision gate':'Decide whether to continue, stop or ask',
+    Selection:'Choose data, actions or a new version',Test:'Measure a result',
+    'Out of scope':'This comparison concerns another stage'
+  }],
+  update:['What changes as a result?',{
+    Dataset:'Examples or stored cases',Policy:'How the robot acts in later trials',
+    Program:'The code used for a task','Development rules':'How future revisions are screened',
+    'Retry action':'The next action in this trial','Fixed at test':'The tested version stays fixed',
+    'Training recipe':'How the policy is trained'
+  }],
+  evidence:['What did the authors test?',{
+    Audit:'Checked errors on recorded attempts',Comparison:'Compared two or more conditions',
+    Observation:'Recorded what happened during a run',Protocol:'Described who performs a step',
+    Transfer:'Moved to another task, setting or robot'
+  }],
+  setting:['Where was it tested?',{
+    Sim:'Simulation',Real:'Physical robot','Sim + real':'Both simulated and physical experiments',
+    'Sim to real':'Developed in simulation, tested on hardware',Model:'Model or recorded-data analysis'
+  }]
+};
+const phases = {
+  Setup:'Prepare tasks, examples or equipment',
+  'During operation':'Teach, judge or assist during a run',
+  Rescue:'Restore the scene after a stall',
+  Audit:'Check judgments after the run',
+  'Final test':'Evaluate the resulting system'
+};
+let activePhase='';
+function drawPhases(pool){
+  $('#stages').innerHTML=Object.entries(phases).map(([name,detail])=>{
+    const n=pool.filter(item=>item.roles.includes(name)).length;
+    return `<button data-phase="${name}" aria-pressed="${name===activePhase}" ${n||activePhase===name?'':'disabled'}>
+        <span class="line"><b>${name}</b><strong>${n}</strong></span>
+        <span class="track"><span class="fill c1" style="width:${100*n/(pool.length||1)}%"></span></span>
+        <small>${detail}</small></button>`;
+  }).join('');
+}
+$('#stages').onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  activePhase=activePhase===button.dataset.phase?'':button.dataset.phase;
+  filter();
+  $('#stages button[aria-pressed=true]')?.focus({preventScroll:true});
+};
+for(const [key,[question,options]] of Object.entries(guide)){
+  const field=document.createElement('label');
+  field.textContent=question;
+  const menu=document.createElement('select');
+  menu.id='filter-'+key;
+  menu.add(new Option('All options',''));
+  for(const [key,value] of Object.entries(options))menu.add(new Option(value,key));
+  menu.onchange=filter;
+  field.append(menu);
+  $('#filters').append(field);
 }
 for (const topic of [...new Set(Object.values(sources).flatMap(source => source.topics))].sort()) {
   $('#topic').add(new Option(topic,topic));
@@ -60,23 +121,29 @@ $('#pairLinks').innerHTML = pairs.map(([title,desc,ids]) =>
   `<a href="#compare/${ids.join(',')}"><small>${ids.map(id=>records.get(id).work).filter((work,i,a)=>a.indexOf(work)===i).join(' × ')} ↗</small><h3>${title}</h3><p>${desc}</p></a>`).join('');
 function filter() {
   const search = searchText($('#query').value);
-  const keys = Object.keys(fields).filter(key => {
-    const menu = $('#'+key);
+  const keys = Object.keys(guide).filter(key => {
+    const menu = $('#filter-'+key);
     menu.classList.toggle('filtered',!!menu.value);
     return menu.value;
   });
-  const matching = experiments.filter(item =>
-    searchText(JSON.stringify(item)+sources[item.source].title).includes(search));
-  const differs = item => keys.filter(key => !optionsFor(item,key).includes($('#'+key).value));
-  visible = matching.filter(item => !differs(item).length);
-  $('#active').hidden = !search && !keys.length;
-  $('#context').textContent = [visible.length+' matches',...keys.map(key=>$('#'+key).value)].join('  ·  ');
+  const words=$('#query').value.trim().toLowerCase().split(/\s+/).map(searchText).filter(Boolean);
+  const matching=experiments.filter(item=>{
+    const contents=searchText([item.work,item.task,item.result,item.question,item.human,item.setting,
+      ...Object.keys(axes).map(key=>item[key].detail),sources[item.source].title,sources[item.source].year].join(' '));
+    return words.every(word=>contents.includes(word));
+  });
+  const differs = item => keys.filter(key => !optionsFor(item,key).includes($('#filter-'+key).value));
+  const pool=matching.filter(item=>!differs(item).length);
+  drawPhases(pool);
+  visible=pool.filter(item=>!activePhase||item.roles.includes(activePhase));
+  $('#active').hidden = !search && !keys.length && !activePhase;
+  $('#context').textContent = [visible.length+' matches',activePhase,...keys.map(key=>guide[key][1][$('#filter-'+key).value])].filter(Boolean).join('  ·  ');
   $('#count').textContent = visible.length;
   $('#export').disabled = !visible.length;
   page = 1;
   drawTable();
   if (!visible.length) {
-    const near = matching.filter(item => differs(item).length===1).slice(0,4);
+    const near = matching.filter(item => differs(item).length===1 && (!activePhase||item.roles.includes(activePhase))).slice(0,4);
     $('#results').innerHTML = `<tr><td class="empty" colspan="7">No exact matches. ${near.length ? 'These experiments differ on one filter.' : 'Try a broader search or clear the filters.'}
       ${near.map(item=>`<p><button class="text" data-open="${item.slug}">${item.work} · ${item.task}</button> — ${fields[differs(item)[0]]}</p>`).join('')}</td></tr>`;
   }
@@ -129,7 +196,9 @@ $('#extra').onclick = ()=>{
   $('#extra').setAttribute('aria-expanded',String(!$('#advanced').hidden));
 };
 $('#clear').onclick = ()=>{
-  for (const key of [...Object.keys(fields),'query']) $('#'+key).value='';
+  activePhase='';
+  $('#query').value='';
+  for (const key of Object.keys(guide)) $('#filter-'+key).value='';
   filter();
 };
 function renderBooks() {
@@ -157,23 +226,25 @@ $('#topic').onchange=renderBooks;
 $('#order').onchange=renderBooks;
 function profile(item) {
   const source=sources[item.source];
+  const story=stories.find(story=>story.source===item.slug || (story.id==='correction' && story.refs.includes(item.slug)));
   return `<article class="record">
     <small>${source.year}　/　${item.setting}　/　${item.evidence}</small>
     <h3>${item.work}</h3><p>${item.task}</p>
     <dl>${Object.entries(axes).map(([key,title])=>`<dt>${title}</dt><dd>${item[key].detail}</dd>`).join('')}</dl>
     ${human(item)}
+    <details class="terms"><summary>Explain this experiment’s terms</summary>
+      ${Object.entries(axes).map(([k,title])=>`<p><b>${title}</b> · ${guide[k][1][item[k].type]}</p>`).join('')}
+      <p><b>Evidence</b> · ${guide.evidence[1][item.evidence]}</p>
+    </details>
     <h4>What people supplied</h4><p>${item.human}</p>
     <h4>Reported evidence</h4><p>${item.result}</p>
+    ${story?`<a class="jump" href="#evidence/${story.id}">View the comparison chart →</a>`:''}
     <h4>Open question</h4><p>${item.question}</p>
     <a target="_blank" rel="noopener" href="${source.url}">${source.title} ↗</a><small>${item.locator}</small>
   </article>`;
 }
 function showPanel(items) {
-  if(items.length>1) {
-    selected.clear();
-    items.forEach(item=>selected.add(item.slug));
-    updateSelection();
-  }
+
   $('#modalHeading').textContent=items.length>1?'Compare experiments':'Experiment profile';
   $('#shareText').textContent='Copy link';
   $('#detail').innerHTML=items.map(profile).join('');
@@ -182,7 +253,7 @@ function showPanel(items) {
 }
 function picker() {
   $('#modalHeading').textContent='Select two or three experiments';
-  $('#detail').innerHTML='<div class="record" id="picker"><div class="line"><button id="unpick">Clear</button><button class="solid" id="go">Compare</button></div>'+
+  $('#detail').innerHTML='<div class="record" id="picker"><input type="search" id="pickerSearch" aria-label="Find an experiment" placeholder="Find a study or task…"><div class="line"><button id="unpick">Clear</button><button class="solid" id="go">Compare</button></div>'+
     [...experiments].sort((a,b)=>a.work.localeCompare(b.work)).map(r=>`<label class="study"><input type="checkbox" value="${r.slug}"><span><b>${r.work}</b> · ${r.task}</span></label>`).join('')+'</div>';
   const refresh=()=>{
     $('#go').disabled=selected.size<2;
@@ -192,7 +263,12 @@ function picker() {
     });
     updateSelection();
   };
+  $('#pickerSearch').oninput=e=>{
+    const term=searchText(e.target.value);
+    for(const row of document.querySelectorAll('#picker label'))row.hidden=!searchText(row.textContent).includes(term);
+  };
   $('#picker').onchange=e=>{
+    if(e.target.type!=='checkbox')return;
     if(e.target.checked) selected.add(e.target.value);
     else selected.delete(e.target.value);
     refresh();
@@ -232,9 +308,13 @@ function route(){
   returnHash=location.hash||location.pathname;
   for (const section of ['method','library','experiments']) $('#'+section).hidden=section!==id;
   $('#home').hidden=id!=='experiments';
+  $('#evidence').hidden=id!=='experiments';
   document.querySelectorAll('.navlinks a').forEach(a=>a.toggleAttribute('aria-current',a.hash===location.hash));
   if(id==='library')renderBooks();
-  if(id==='experiments' && view==='experiments')$('#experiments').scrollIntoView();
+  if(view==='evidence'){
+    showStory(ids);
+    $('#evidence').scrollIntoView();
+  } else if(id==='experiments' && view==='experiments')$('#experiments').scrollIntoView();
   else window.scrollTo({top:0,behavior:'instant'});
 }
 function download(name,rows){
@@ -249,6 +329,7 @@ $('#export').onclick=()=>download('autonomy-experiments',visible.map(r=>({
   roles:r.roles.join(', '),human:r.human,evidence:r.evidence,result:r.result,question:r.question,source:sources[r.source].url,locator:r.locator
 })));
 $('#listExport').onclick=()=>download('autonomy-reading-list',library.map(([,s])=>({...s,topics:s.topics.join(', ')})));
+startStories();
 filter();
 window.addEventListener('hashchange',route);
 route();
